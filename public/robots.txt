@@ -1,14 +1,6 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
+# Public pages may be crawled and shared.
+# Private routes use authentication and X-Robots-Tag: noindex response headers.
+# Do not disallow those routes here: crawlers must read their noindex headers.
+# robots.txt is not an access-control mechanism.
 User-agent: *
 Allow: /
