@@ -5,23 +5,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Mail, Lock, User as UserIcon, MapPin, ArrowLeft, Loader2, Church, KeyRound, ShieldCheck, Eye, EyeOff } from "lucide-react";
+import { Mail, Lock, User as UserIcon, MapPin, ArrowLeft, Loader2, Church, ShieldCheck, Eye, EyeOff } from "lucide-react";
 import { eglisesGroupees } from "@/lib/serviteurs";
 import logo from "@/assets/mieda-logo.png";
-
-// ── Code serviteur en attente (survit à la confirmation d'email) ──
-export const CLE_CODE_PENDING = "mieda-code-serviteur-pending";
-
-// Tente l'activation avec réessais (le profil peut mettre ~2 s à être créé)
-export async function tenterActivationCode(code: string): Promise<string> {
-  for (let essai = 0; essai < 5; essai++) {
-    const { data: res } = await supabase.rpc("activer_code_pasteur", { p_code: code });
-    if (["ok", "code_invalide", "trop_de_tentatives", "refuse", "non_connecte"].includes(res)) return res as string;
-    // 'profil_en_creation' ou erreur transitoire → attendre puis réessayer
-    await new Promise((r) => setTimeout(r, 1300));
-  }
-  return "reessayer";
-}
 
 const Auth = () => {
   const [mode, setMode] = useState<"login" | "signup">("login");
@@ -34,7 +20,6 @@ const Auth = () => {
   const [pays, setPays] = useState("");
   const [egliseId, setEgliseId] = useState("");
   const [estServiteur, setEstServiteur] = useState(false);
-  const [codeServiteur, setCodeServiteur] = useState("");
   const groupes = eglisesGroupees();
   const [submitting, setSubmitting] = useState(false);
 
@@ -107,15 +92,13 @@ const Auth = () => {
             // de son email (et non sur l'URL technique de l'hébergeur).
             emailRedirectTo: window.location.origin + (zoomBooking ? "/auth?rdv=zoom" : "/auth"),
             // Lues par le déclencheur serveur qui crée le profil
-            // Le code serviteur est activé après connexion via la fonction limitée en tentatives.
+            // Toute inscription commence comme membre ; seul l’administrateur active l’accès Pasteur.
             data: {
               full_name: fullName,
               ville,
               pays,
               eglise_id: egliseId || null,
-              code_serviteur: estServiteur && codeServiteur.trim()
-                ? codeServiteur.trim().toUpperCase()
-                : null,
+
             },
           },
         });
@@ -137,34 +120,8 @@ const Auth = () => {
             { onConflict: "id", ignoreDuplicates: true }
           );
 
-          // Activation du code serviteur — sauvegardé puis activé avec réessais
-          if (estServiteur && codeServiteur.trim()) {
-            try { localStorage.setItem(CLE_CODE_PENDING, codeServiteur.trim()); } catch { /* noop */ }
-          }
-          if (estServiteur && codeServiteur.trim() && data.session) {
-            const res = await tenterActivationCode(codeServiteur.trim());
-            if (res === "ok") {
-              try { localStorage.removeItem(CLE_CODE_PENDING); } catch { /* noop */ }
-              toast({ title: "Espace Pasteur activé ✓", description: "Bienvenue, serviteur de Dieu ! 🙏" });
-            } else if (res === "code_invalide") {
-              try { localStorage.removeItem(CLE_CODE_PENDING); } catch { /* noop */ }
-              toast({
-                title: "Code invalide",
-                description: "Vérifiez le code — vous pourrez réessayer depuis votre profil.",
-                variant: "destructive",
-              });
-            } else {
-              // 'reessayer' → le profil se finalisera à la 1re visite du profil
-              toast({
-                title: "Compte créé ✓",
-                description: "Votre Espace Pasteur sera activé automatiquement à votre première connexion.",
-              });
-            }
-          } else if (estServiteur && codeServiteur.trim()) {
-            toast({
-              title: "Espace Pasteur préparé ✓",
-              description: "Confirmez votre email, puis connectez-vous : votre espace sera déjà actif.",
-            });
+          if (estServiteur) {
+            toast({ title: "Inscription enregistrée", description: "Après confirmation de votre email, l’administrateur pourra activer votre Espace Pasteur. Aucun code n’est nécessaire." });
           }
         }
 
@@ -319,22 +276,7 @@ const Auth = () => {
                   <ShieldCheck className="w-4 h-4 text-primary" />
                   Je suis serviteur MIEDA (pasteur, évangéliste...)
                 </label>
-                {estServiteur && (
-                  <div className="relative mt-3">
-                    <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <input
-                      type="text"
-                      placeholder="Code serviteur (ex: MIEDA-VAVOUA-7K2F)"
-                      value={codeServiteur}
-                      onChange={(e) => setCodeServiteur(e.target.value.toUpperCase())}
-                      className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary uppercase"
-                    />
-                    <p className="text-xs text-muted-foreground mt-1.5">
-                      Fourni par l'administration MIEDA. Sans code, inscrivez-vous
-                      comme membre — votre accès pasteur pourra être activé plus tard.
-                    </p>
-                  </div>
-                )}
+                {estServiteur && <p className="mt-3 text-sm text-muted-foreground">Créez votre compte avec votre nom complet et votre église. L’administrateur vérifiera votre identité et activera votre Espace Pasteur. Aucun code n’est demandé.</p>}
               </div>
             )}
 

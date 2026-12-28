@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { CLE_CODE_PENDING, tenterActivationCode } from "@/pages/Auth";
 import {
   User as UserIcon, Mail, MapPin, Phone, LogOut, ArrowLeft, Loader2, Save,
   Church, ShieldCheck, HeartHandshake, Send, Clock, CheckCircle2, Camera,
@@ -68,9 +67,6 @@ const Profile = () => {
   const [messageDept, setMessageDept] = useState("");
   const [envoiDept, setEnvoiDept] = useState(false);
 
-  // Code serviteur
-  const [codeServ, setCodeServ] = useState("");
-  const [activation, setActivation] = useState(false);
 
   // Soutien
   const [montant, setMontant] = useState("");
@@ -83,35 +79,9 @@ const Profile = () => {
     if (!authLoading && !user) navigate("/auth");
   }, [user, authLoading, navigate]);
 
-  // ── Auto-activation du code serviteur en attente (inscription interrompue) ──
   useEffect(() => {
-    const codePending = (() => {
-      try { return localStorage.getItem(CLE_CODE_PENDING); } catch { return null; }
-    })();
-    if (!user || !profil || !codePending) return;
-    if (profil.role !== "membre") {
-      try { localStorage.removeItem(CLE_CODE_PENDING); } catch { /* noop */ }
-      return;
-    }
-    (async () => {
-      const res = await tenterActivationCode(codePending);
-      if (res === "ok") {
-        try { localStorage.removeItem(CLE_CODE_PENDING); } catch { /* noop */ }
-        toast({ title: "Espace Pasteur activé ✓", description: "Bienvenue, serviteur de Dieu ! 🙏" });
-        setTimeout(() => window.location.reload(), 1200);
-      } else if (res === "code_invalide") {
-        try { localStorage.removeItem(CLE_CODE_PENDING); } catch { /* noop */ }
-        setCodeServ(codePending); // pré-remplir le champ pour correction manuelle
-        toast({
-          title: "Code non reconnu",
-          description: "Vérifiez-le dans le champ « serviteur MIEDA » ci-dessous.",
-          variant: "destructive",
-        });
-      }
-      // 'reessayer' → on laisse le code en attente pour la prochaine visite
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, profil]);
+    try { localStorage.removeItem("mieda-code-serviteur-pending"); } catch { /* noop */ }
+  }, []);
 
   useEffect(() => {
     if (profil) {
@@ -238,24 +208,6 @@ const Profile = () => {
       setDeptChoisi(null); setMessageDept(""); chargerDemandes();
     }
     setEnvoiDept(false);
-  };
-
-  const activerCode = async () => {
-    if (!codeServ.trim()) return;
-    setActivation(true);
-    const { data: res, error } = await supabase.rpc("activer_code_pasteur", {
-      p_code: codeServ.trim(),
-    });
-    if (error) {
-      toast({ title: "Erreur", description: error.message, variant: "destructive" });
-    } else if (res === "ok") {
-      toast({ title: "Espace Pasteur activé ✓", description: "Bienvenue, serviteur de Dieu ! 🙏" });
-      setCodeServ("");
-      await refreshProfil();
-    } else {
-      toast({ title: "Code invalide", description: "Vérifiez le code auprès de l'administration.", variant: "destructive" });
-    }
-    setActivation(false);
   };
 
   const donner = () => {
@@ -626,22 +578,7 @@ const Profile = () => {
                       <KeyRound className="w-4 h-4 text-primary" />
                       Vous êtes serviteur MIEDA ?
                     </p>
-                    <p className="text-xs text-muted-foreground mb-3">
-                      Entrez le code serviteur fourni par l'administration pour activer
-                      votre Espace Pasteur.
-                    </p>
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        value={codeServ}
-                        onChange={(e) => setCodeServ(e.target.value.toUpperCase())}
-                        placeholder="MIEDA-XXXX-XXXX"
-                        className="flex-1 px-3 py-2 rounded-lg border border-input bg-background text-foreground text-sm uppercase focus:outline-none focus:ring-2 focus:ring-primary"
-                      />
-                      <Button onClick={activerCode} disabled={activation || !codeServ.trim()} size="sm" className="px-4">
-                        {activation ? <Loader2 className="w-4 h-4 animate-spin" /> : "Activer"}
-                      </Button>
-                    </div>
+                    <p className="text-sm text-muted-foreground">Votre accès Pasteur est activé directement par l’administrateur après vérification de votre identité et de votre affectation au registre. Aucun code n’est nécessaire. Renseignez votre nom complet et votre église, puis contactez l’administration.</p>
                   </div>
                 )}
 

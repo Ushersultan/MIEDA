@@ -1,3 +1,5 @@
+import { registreServiteurs } from "@/data/registre-serviteurs";
+import { pastorPhones } from "@/lib/pastor-phones";
 import { usePastorContacts, type PastorContact } from "@/lib/pastor-contacts";
 import { useMemo, useState, useEffect, useCallback } from "react";
 import {
@@ -140,13 +142,13 @@ const ServiteurRow = ({ p, eglise, photo, contact }: { p: Pasteur; eglise: Eglis
         {p.titre && <p className="text-xs text-muted-foreground">{p.titre}</p>}
       </div>
     </Link>
-    {contact?.telephone && (
-      <a href={`tel:${contact.telephone.replace(/[^+\d]/g, "")}`}
+    {pastorPhones(contact?.telephone).map(({ label, href }) => (
+      <a key={href} href={href}
          className="text-xs text-primary hover:underline flex items-center gap-1 flex-shrink-0">
         <Phone className="w-3 h-3" />
-        {contact.telephone}
+        {label}
       </a>
-    )}
+    ))}
   </div>
 );
 
@@ -235,13 +237,13 @@ const EgliseCard = ({ eglise, L, photoParNom, contacts }: { eglise: Eglise; L: t
                 {L === TXT.fr ? "Coordonnées temporairement indisponibles." : "Contact details are temporarily unavailable."}
               </p>
             )}
-            {contact?.telephone && (
-              <a href={`tel:${contact.telephone.replace(/[^+\d]/g, "")}`}
+            {pastorPhones(contact?.telephone).map(({ label, href }) => (
+              <a key={href} href={href}
                  className="flex items-center gap-2 text-sm text-foreground hover:text-primary transition-colors">
                 <Phone className="w-4 h-4 text-primary flex-shrink-0" />
-                {contact.telephone}
+                {label}
               </a>
-            )}
+            ))}
             {contact?.email && (
               <a href={`mailto:${contact.email}`}
                  className="flex items-center gap-2 text-sm text-foreground hover:text-primary transition-colors">
@@ -318,7 +320,7 @@ const LieuxDeCultes = () => {
   }, [query]);
 
   const nbPays = new Set(eglises.map((e) => e.pays)).size;
-  const nbServiteurs = eglises.reduce((n, e) => n + 1 + (e.equipe?.length ?? 0), 0);
+  const nbServiteurs = new Set(registreServiteurs.map(r => r.nom)).size;
 
   // Côte d'Ivoire par région
   const civParRegion = useMemo(() => {

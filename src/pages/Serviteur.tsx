@@ -1,3 +1,4 @@
+import { pastorPhones } from "@/lib/pastor-phones";
 import { usePastorContacts } from "@/lib/pastor-contacts";
 import { useLang } from "@/contexts/LanguageContext";
 import { useParams, Link } from "react-router-dom";
@@ -108,15 +109,15 @@ const Serviteur = () => {
                     {lang === "fr" ? "Connectez-vous pour voir les coordonnées" : "Sign in to view contact details"}
                   </Link>
                 )}
-                {contact?.telephone && (
-                  <a href={`tel:${contact?.telephone.replace(/[^+\d]/g, "")}`}
+                {pastorPhones(contact?.telephone).map(({ label, href }) => (
+                  <a key={href} href={href}
                      className="flex items-center gap-3 text-foreground hover:text-primary transition-colors">
                     <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
                       <Phone className="w-5 h-5 text-primary" />
                     </div>
-                    {contact?.telephone}
+                    {label}
                   </a>
-                )}
+                ))}
                 {contact?.email && (
                   <a href={`mailto:${contact?.email}`}
                      className="flex items-center gap-3 text-foreground hover:text-primary transition-colors">
