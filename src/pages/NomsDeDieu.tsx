@@ -1,4 +1,5 @@
 import { useLang } from "@/contexts/LanguageContext";
+import ProphetMessages from "@/components/ProphetMessages";
 import Reveal from "@/components/Reveal";
 
 // ════════════════════════════════════════════════════════════════
@@ -52,7 +53,7 @@ const NomsDeDieu = () => {
             {fr ? "Méditation" : "Meditation"}
           </p>
           <h1 className="text-4xl md:text-6xl font-bold mb-6">
-            {fr ? "Les Noms de Dieu" : "The Names of God"}
+            {fr ? "Méditation et messages du Prophète" : "Meditation and Messages from the Prophet"}
           </h1>
           <p className="text-lg text-primary-foreground/80 max-w-2xl mx-auto leading-relaxed">
             {fr
@@ -72,8 +73,10 @@ const NomsDeDieu = () => {
         </div>
       </div>
 
+      <div className="container mx-auto px-4 max-w-5xl pt-12"><ProphetMessages /></div>
       {/* ── Liste des noms ── */}
       <div className="container mx-auto px-4 max-w-5xl py-16">
+        <h2 className="text-3xl font-bold mb-7">{fr ? "Les Noms de Dieu" : "The Names of God"}</h2>
         <div className="grid md:grid-cols-2 gap-5">
           {NOMS.map((n, i) => (
             <Reveal key={n.nom} direction="up" delay={(i % 2) * 80}>

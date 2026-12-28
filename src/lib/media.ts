@@ -19,4 +19,5 @@ export function validMediaUrl(value: string, kind: string): boolean {
 export interface ChurchMedia {
   id: string; title: string; description: string; url: string;
   kind: 'youtube' | 'mp4'; is_live: boolean; published: boolean; created_at: string;
+  collection?: 'cultes' | 'prophete'; message_date?: string | null; author?: string;
 }
