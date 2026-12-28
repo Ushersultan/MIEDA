@@ -14,8 +14,6 @@ workflows:
         ANDROID_VERSION_NAME: "1.3.7"
       android_signing:
         - mieda_upload
-      groups:
-        - mieda_android
     # Manual builds only. No automatic Play publishing or webhook triggers.
     scripts:
       - name: Verify release configuration
