@@ -17,7 +17,7 @@ const AnniversaryBanner = () => {
   const canControlAnimation = !loading && !!user && (profil?.role === "admin" || profil?.role === "prophete");
   const en = lang === "en";
   return (
-    <aside aria-label={en ? "MIEDA 29th anniversary" : "29ᵉ anniversaire de la MIEDA"} className="pt-20">
+    <aside aria-label={en ? "MIEDA 2027 calendar" : "Programme MIEDA 2027"} className="pt-20">
       <style>{`
         @keyframes mieda-anniversary-light {
           from { transform: translateX(-120%) skewX(-18deg); }
@@ -49,15 +49,18 @@ const AnniversaryBanner = () => {
       `}</style>
       <div className="mieda-anniversary border-b border-[#d5b66a]/40" data-paused={paused} data-can-control={canControlAnimation}>
         <div className="mieda-fireworks" aria-hidden="true"><span className="mieda-firework" /><span className="mieda-firework" /><span className="mieda-firework" /></div>
-        <div className="relative mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-6 gap-y-4 px-5 py-6 sm:flex-nowrap sm:justify-between sm:px-8">
+        <div className="relative mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-6 gap-y-4 px-5 py-6 lg:flex-nowrap lg:justify-between sm:px-8">
           <div className="flex items-center gap-4">
-            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[#e5c77f]/70 bg-white/5 font-serif text-4xl text-[#f6dd9b]" aria-hidden="true">29</span>
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[#e5c77f]/70 bg-white/5 font-serif text-4xl text-[#f6dd9b]" aria-hidden="true">30</span>
             <div>
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#f6dd9b]">{en ? "A journey of faith · MIEDA" : "Une histoire de foi · MIEDA"}</p>
-              <h2 className="font-serif text-xl leading-tight sm:text-3xl">{en ? "Celebrating MIEDA’s 29th anniversary!" : "Joyeux 29ᵉ anniversaire à la MIEDA !"}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-white/85">{en ? "29 years of faith, evangelism and transformed lives. To God be the glory!" : "29 ans de foi, d’évangélisation et de vies transformées. À Dieu toute la gloire !"}</p>
+              <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#f6dd9b]">{en ? "MIEDA · 2027" : "MIEDA · 2027"}</p>
+              <h2 className="font-serif text-xl leading-tight sm:text-3xl">{en ? "MIEDA turns 30 in 2027" : "En 2027, la MIEDA fête ses 30 ans"}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-white/85">{en ? "Join us for the anniversary celebrations, November 5–7, 2027." : "Retrouvons-nous du 5 au 7 novembre 2027 pour célébrer ensemble cet anniversaire."}</p>
             </div>
           </div>
+          <Link to="/evenements" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#f6dd9b] px-5 py-3 text-sm font-semibold text-[#103e35] hover:bg-white">
+            {en ? "2027 calendar" : "Programme 2027"} <ArrowRight size={16} aria-hidden="true" />
+          </Link>
           {canControlAnimation && <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused} className="shrink-0 rounded-full border border-white/35 px-4 py-2 text-xs font-medium text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f6dd9b]">
             {en ? (paused ? "Resume animation" : "Pause animation") : (paused ? "Reprendre l’animation" : "Pause animation")}
           </button>}

@@ -1,192 +1,93 @@
-import { useMemo } from "react";
-import { Calendar, Star, CalendarDays, Clock, ChevronRight, Info } from "lucide-react";
-import { evenements2026, type Evenement } from "@/data/evenements2026";
+import { flushSync } from "react-dom";
+import { useEffect, useState } from "react";
+import { ArrowDown, CalendarDays, Star } from "lucide-react";
+import { useLang } from "@/contexts/LanguageContext";
+import { programme, forMonth, type Activite } from "@/data/evenements2027";
 
-// ── Helpers dates (en heure locale, sans décalage) ──
-const MOIS = [
-  "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
-  "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre",
-];
-const MOIS_COURT = [
-  "janv.", "févr.", "mars", "avr.", "mai", "juin",
-  "juil.", "août", "sept.", "oct.", "nov.", "déc.",
-];
-const JOURS_COURT = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
-
-const parseLocal = (iso: string) => {
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d);
+const months = Array.from({ length: 12 }, (_, i) => "2027-" + String(i + 1).padStart(2, "0"));
+const todayKey = () => {
+  const d = new Date();
+  return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
 };
 
-// Libellé de date d'un événement (jour simple ou plage)
-const dateLabel = (e: Evenement) => {
-  const debut = parseLocal(e.dateDebut);
-  if (!e.dateFin) {
-    return `${JOURS_COURT[debut.getDay()]} ${debut.getDate()} ${MOIS_COURT[debut.getMonth()]}`;
-  }
-  const fin = parseLocal(e.dateFin);
-  if (debut.getMonth() === fin.getMonth()) {
-    return `${debut.getDate()} – ${fin.getDate()} ${MOIS_COURT[fin.getMonth()]}`;
-  }
-  return `${debut.getDate()} ${MOIS_COURT[debut.getMonth()]} – ${fin.getDate()} ${MOIS_COURT[fin.getMonth()]}`;
-};
-
-// Pastille date compacte (pour les cartes "prochains")
-const DatePill = ({ e }: { e: Evenement }) => {
-  const debut = parseLocal(e.dateDebut);
-  return (
-    <div className="flex flex-col items-center justify-center bg-primary text-primary-foreground rounded-xl w-16 h-16 flex-shrink-0">
-      <span className="text-xl font-bold leading-none">{debut.getDate()}</span>
-      <span className="text-[11px] uppercase tracking-wide mt-0.5">{MOIS_COURT[debut.getMonth()]}</span>
-    </div>
-  );
-};
-
-const CommuneBadge = () => (
-  <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-secondary/30 text-secondary-foreground flex-shrink-0">
-    <Star className="w-3 h-3" />
-    Commune
-  </span>
-);
-
-const Evenements = () => {
-  const today = useMemo(() => {
-    const t = new Date();
-    return new Date(t.getFullYear(), t.getMonth(), t.getDate());
+export default function Evenements() {
+  const { lang } = useLang();
+  const en = lang === "en";
+  const [month, setMonth] = useState("");
+  const [common, setCommon] = useState(false);
+  const [today, setToday] = useState(todayKey);
+  useEffect(() => {
+    const timer = setInterval(() => setToday(todayKey()), 60000);
+    return () => clearInterval(timer);
   }, []);
+  const visible = forMonth(month, common);
+  const next = programme.find(e => e.fin >= today);
+  const monthName = new Intl.DateTimeFormat(lang, { month: "long", timeZone: "UTC" });
+  const date = new Intl.DateTimeFormat(en ? "en-US" : "fr-FR", {
+    weekday: "short", day: "numeric", month: "short", timeZone: "UTC",
+  });
+  const dates = (e: Activite) => <>
+    <time dateTime={e.debut}>{date.format(new Date(e.debut))}</time>
+    {e.fin !== e.debut && <> – <time dateTime={e.fin}>{date.format(new Date(e.fin))}</time></>}
+  </>;
+  const reset = () => { setMonth(""); setCommon(false); };
 
-  // Prochains événements (fin >= aujourd'hui)
-  const prochains = useMemo(() => {
-    return [...evenements2026]
-      .filter((e) => parseLocal(e.dateFin ?? e.dateDebut) >= today)
-      .sort((a, b) => parseLocal(a.dateDebut).getTime() - parseLocal(b.dateDebut).getTime())
-      .slice(0, 4);
-  }, [today]);
-
-  // Programme groupé par mois
-  const parMois = useMemo(() => {
-    const groupes: { mois: number; evenements: Evenement[] }[] = [];
-    const tri = [...evenements2026].sort(
-      (a, b) => parseLocal(a.dateDebut).getTime() - parseLocal(b.dateDebut).getTime()
-    );
-    for (const e of tri) {
-      const mois = parseLocal(e.dateDebut).getMonth();
-      let g = groupes.find((x) => x.mois === mois);
-      if (!g) { g = { mois, evenements: [] }; groupes.push(g); }
-      g.evenements.push(e);
-    }
-    return groupes;
-  }, []);
-
-  const nbCommunes = evenements2026.filter((e) => e.commune).length;
-
-  return (
-    <div className="pt-20">
-      {/* Bandeau */}
-      <div className="text-white py-16 md:py-20" style={{ background: "var(--hero-gradient)" }}>
-        <div className="container mx-auto px-4 max-w-4xl text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/15 rounded-full mb-5 backdrop-blur-sm">
-            <CalendarDays className="w-4 h-4" />
-            <span className="text-sm font-semibold uppercase tracking-wider">Année 2026</span>
-          </div>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Programme Spirituel</h1>
-          <p className="text-lg text-white/85 max-w-2xl mx-auto mb-8">
-            Le calendrier des activités spirituelles de la MIEDA pour l'année 2026.
-            Vivons ensemble chaque temps fort de la Mission.
+  return <div lang={lang} className="bg-[#f8f6f0] pt-20 text-[#142c43]">
+    <section className="bg-gradient-to-br from-[#103e35] to-[#142c43] text-white">
+      <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 py-10 sm:px-8 lg:grid-cols-[1.3fr_1fr] lg:py-16">
+        <div>
+          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.18em] text-[#f6dd9b]">
+            <CalendarDays size={18} /> MIEDA · {en ? "30th anniversary" : "30ᵉ anniversaire"}
           </p>
-          <div className="flex justify-center gap-4">
-            <div className="bg-white/15 backdrop-blur-sm rounded-2xl px-6 py-4 min-w-[120px]">
-              <div className="text-3xl font-bold">{evenements2026.length}</div>
-              <p className="text-xs uppercase tracking-wider text-white/70 mt-1">Activités</p>
-            </div>
-            <div className="bg-white/15 backdrop-blur-sm rounded-2xl px-6 py-4 min-w-[120px]">
-              <div className="text-3xl font-bold">{nbCommunes}</div>
-              <p className="text-xs uppercase tracking-wider text-white/70 mt-1">Communes</p>
-            </div>
+          <h1 className="home-editorial-title my-5 text-4xl sm:text-6xl">
+            {en ? "Spiritual calendar" : "Programme spirituel"} <span className="text-[#f6dd9b]">2027</span>
+          </h1>
+          <p>{programme.length} {en ? "events, including" : "activités, dont"} {programme.filter(e => e.commune).length} {en ? "for all churches" : "communes à toutes les églises"}</p>
+        </div>
+        {next && <a href={"#activite-" + next.id} onClick={() => flushSync(reset)} className="block rounded-2xl border border-white/25 bg-white/10 p-6 hover:bg-white/15">
+          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-widest text-[#f6dd9b]">
+            {next.debut <= today ? (en ? "In progress" : "En cours") : (en ? "Coming up" : "Prochain rendez-vous")} <ArrowDown size={18}/>
           </div>
+          <div className="my-3 text-lg font-semibold">{dates(next)}</div>
+          <p className="leading-relaxed">{next[lang]}</p>
+        </a>}
+      </div>
+    </section>
+    <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+      <div className="flex flex-wrap items-center justify-between gap-5">
+        <h2 className="home-editorial-title text-3xl">{en ? "Calendar" : "Calendrier"} <span aria-live="polite" className="text-xl text-[#35756c]">({visible.length})</span></h2>
+        <div className="flex flex-wrap items-center gap-4">
+          <select aria-label={en ? "Month" : "Mois"} className="rounded-xl border bg-white px-4 py-3 capitalize" value={month} onChange={ev => setMonth(ev.target.value)}>
+            <option value="">{en ? "All months" : "Tous les mois"}</option>
+            {months.map(m => <option key={m} value={m}>{monthName.format(new Date(m+"-01"))}</option>)}
+          </select>
+          <label className="flex cursor-pointer items-center gap-2 py-2 text-sm font-medium">
+            <input type="checkbox" checked={common} onChange={ev => setCommon(ev.target.checked)} className="h-5 w-5 accent-[#103e35]" />
+            {en ? "All-church events only" : "Activités communes uniquement"}
+          </label>
         </div>
       </div>
-
-      <section className="py-16 md:py-20 bg-background">
-        <div className="container mx-auto px-4 max-w-5xl">
-
-          {/* Prochains événements */}
-          {prochains.length > 0 && (
-            <div className="mb-16">
-              <div className="flex items-center gap-2 mb-6">
-                <Clock className="w-5 h-5 text-primary" />
-                <h2 className="text-2xl font-bold text-foreground">Prochains événements</h2>
-              </div>
-              <div className="grid sm:grid-cols-2 gap-4">
-                {prochains.map((e) => (
-                  <div key={e.id} className="flex items-center gap-4 bg-card border border-primary/30 rounded-2xl p-4 shadow-sm">
-                    <DatePill e={e} />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 mb-1 flex-wrap">
-                        <span className="text-xs text-muted-foreground">{dateLabel(e)} 2026</span>
-                        {e.commune && <CommuneBadge />}
-                      </div>
-                      <p className="font-medium text-foreground leading-snug">{e.titre}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Légende */}
-          <div className="flex items-start gap-3 bg-[var(--section-bg)] rounded-xl p-4 mb-10">
-            <Info className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-muted-foreground">
-              Les activités marquées <span className="inline-flex items-center gap-1 font-medium text-secondary-foreground"><Star className="w-3 h-3" />Commune</span> (***)
-              sont communes à toutes les églises MIEDA et leurs dates doivent être respectées partout.
-              Les présentations des bébés, jeûnes, prières et enseignements se font selon les réalités de chaque église locale.
-            </p>
-          </div>
-
-          {/* Programme complet par mois */}
-          <div className="flex items-center gap-2 mb-8">
-            <Calendar className="w-5 h-5 text-primary" />
-            <h2 className="text-2xl font-bold text-foreground">Programme complet 2026</h2>
-          </div>
-
-          <div className="space-y-8">
-            {parMois.map((groupe) => (
-              <div key={groupe.mois}>
-                <div className="flex items-center gap-3 mb-4">
-                  <h3 className="text-lg font-bold text-primary">{MOIS[groupe.mois]}</h3>
-                  <div className="flex-1 h-px bg-border" />
-                </div>
-                <div className="space-y-2">
-                  {groupe.evenements.map((e) => (
-                    <div
-                      key={e.id}
-                      className={`flex items-start gap-4 rounded-xl border p-4 transition-colors ${
-                        e.commune ? "border-secondary/40 bg-secondary/5" : "border-border bg-card hover:bg-muted/40"
-                      }`}
-                    >
-                      <div className="text-sm font-semibold text-foreground bg-muted rounded-lg px-3 py-2 min-w-[110px] text-center flex-shrink-0">
-                        {dateLabel(e)}
-                      </div>
-                      <div className="flex-1 min-w-0 flex items-start justify-between gap-3">
-                        <p className="text-foreground leading-snug pt-0.5">{e.titre}</p>
-                        {e.commune && <CommuneBadge />}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Note bas de page */}
-          <p className="text-xs text-muted-foreground text-center mt-12">
-            Programme officiel approuvé par le Rév. Dr Prophète DJEHA Kouadio — MIEDA, Yamoussoukro.
-          </p>
-        </div>
-      </section>
-    </div>
-  );
-};
-
-export default Evenements;
+      <p className="mt-5 text-sm leading-6 text-slate-600">
+        {en ? "All MIEDA churches observe the starred dates. Local churches schedule baby dedications, fasting, prayer and teaching according to their needs." : "Toutes les églises MIEDA respectent les dates marquées d’une étoile. Les présentations des bébés, jeûnes, prières et enseignements s’organisent selon les réalités de chaque église locale."}
+      </p>
+      {(month ? [month] : months).map(m => {
+        const rows = visible.filter(e => month || e.debut.startsWith(m));
+        if (!rows.length) return null;
+        return <div key={m} className="mt-9">
+          <h3 className="mb-3 text-xl font-semibold capitalize text-[#155748]">{monthName.format(new Date(m+"-01"))}</h3>
+          <ol className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            {rows.map(e => <li key={e.id} id={"activite-"+e.id} className="grid scroll-mt-28 items-start gap-2 p-5 target:bg-amber-50 md:grid-cols-[13rem_1fr_auto] md:gap-5">
+              <div className="text-sm font-semibold text-[#155748]">{dates(e)}</div>
+              <p className="font-medium leading-6">{e[lang]}</p>
+              {e.commune && <span className="inline-flex w-fit items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
+                <Star size={12} fill="currentColor" /> {en ? "All churches" : "Commune"}
+              </span>}
+            </li>)}
+          </ol>
+        </div>;
+      })}
+      {!visible.length && <p className="my-8">{en ? "No matching events." : "Aucune activité pour cette sélection."} <button onClick={reset} className="underline">{en ? "Show all" : "Tout afficher"}</button></p>}
+      <p className="mt-10 text-center text-sm text-slate-600">{en ? "Approved by Rev. Dr. Prophet DJEHA Kouadio" : "Programme approuvé par le Rév. Dr Prophète DJEHA Kouadio"} · MIEDA</p>
+    </section>
+  </div>;
+}
