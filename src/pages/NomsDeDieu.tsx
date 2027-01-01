@@ -1,5 +1,5 @@
 import { useLang } from "@/contexts/LanguageContext";
-import ProphetMessages from "@/components/ProphetMessages";
+import { Link } from "react-router-dom";
 import Reveal from "@/components/Reveal";
 
 // ════════════════════════════════════════════════════════════════
@@ -43,17 +43,17 @@ const NomsDeDieu = () => {
   const fr = lang !== "en";
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pt-20">
       {/* ── En-tête ── */}
       <div className="relative overflow-hidden bg-gradient-to-br from-primary via-primary to-blue-900 text-primary-foreground">
         <div className="absolute inset-0 opacity-10"
           style={{ backgroundImage: "radial-gradient(circle at 20% 30%, white 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
         <div className="relative container mx-auto px-4 max-w-4xl py-20 text-center">
           <p className="text-sm uppercase tracking-[0.3em] text-primary-foreground/60 mb-4">
-            {fr ? "Méditation" : "Meditation"}
+            <Link className="underline underline-offset-4" to="/meditation">{fr ? "Méditation" : "Meditation"}</Link>
           </p>
           <h1 className="text-4xl md:text-6xl font-bold mb-6">
-            {fr ? "Méditation et messages du Prophète" : "Meditation and Messages from the Prophet"}
+            {fr ? "Les Noms de Dieu" : "The Names of God"}
           </h1>
           <p className="text-lg text-primary-foreground/80 max-w-2xl mx-auto leading-relaxed">
             {fr
@@ -73,10 +73,8 @@ const NomsDeDieu = () => {
         </div>
       </div>
 
-      <div className="container mx-auto px-4 max-w-5xl pt-12"><ProphetMessages /></div>
       {/* ── Liste des noms ── */}
       <div className="container mx-auto px-4 max-w-5xl py-16">
-        <h2 className="text-3xl font-bold mb-7">{fr ? "Les Noms de Dieu" : "The Names of God"}</h2>
         <div className="grid md:grid-cols-2 gap-5">
           {NOMS.map((n, i) => (
             <Reveal key={n.nom} direction="up" delay={(i % 2) * 80}>
