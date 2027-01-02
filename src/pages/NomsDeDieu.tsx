@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import Reveal from "@/components/Reveal";
 
 // ════════════════════════════════════════════════════════════════
-//  Les Noms de Dieu — page dévotionnelle permanente
-//  URL : /noms-de-dieu
+//  La Parole de Vie — page dévotionnelle permanente
+//  URL : /parole-de-vie
 // ════════════════════════════════════════════════════════════════
 
 interface NomDeDieu {
@@ -53,12 +53,12 @@ const NomsDeDieu = () => {
             <Link className="underline underline-offset-4" to="/meditation">{fr ? "Méditation" : "Meditation"}</Link>
           </p>
           <h1 className="text-4xl md:text-6xl font-bold mb-6">
-            {fr ? "Les Noms de Dieu" : "The Names of God"}
+            {fr ? "La Parole de Vie" : "The Word of Life"}
           </h1>
           <p className="text-lg text-primary-foreground/80 max-w-2xl mx-auto leading-relaxed">
             {fr
-              ? "Chaque nom révèle une facette de son caractère et de sa fidélité envers nous. Prenez le temps de méditer et de connaître celui qui se révèle."
-              : "Each name reveals a facet of His character and His faithfulness toward us. Take time to meditate and know the One who reveals Himself."}
+              ? "À travers les noms que Dieu révèle dans les Écritures, découvrons sa fidélité. Choisissez un passage et prenez le temps de le méditer."
+              : "Discover God’s faithfulness through the names He reveals in Scripture. Choose a passage and take time to reflect on it."}
           </p>
           <div className="mt-8 inline-block border-t border-primary-foreground/20 pt-6">
             <p className="italic text-primary-foreground/70">

@@ -16,8 +16,8 @@ export default function Meditation() {
             </p>
             <h1 className="home-editorial-title text-5xl md:text-6xl">{fr ? "Méditation" : "Meditation"}</h1>
           </div>
-          <Link to="/noms-de-dieu" className="inline-flex items-center gap-3 rounded-full border border-white/40 px-5 py-3 text-sm hover:bg-white/10">
-            <BookOpen size={18} /> {fr ? "Les Noms de Dieu" : "The Names of God"} <ArrowRight size={16} />
+          <Link to="/parole-de-vie" className="inline-flex items-center gap-3 rounded-full border border-white/40 px-5 py-3 text-sm hover:bg-white/10">
+            <BookOpen size={18} /> {fr ? "La Parole de Vie" : "The Word of Life"} <ArrowRight size={16} />
           </Link>
         </div>
       </div>

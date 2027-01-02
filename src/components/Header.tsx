@@ -22,7 +22,7 @@ const buildCulteItems = (t: (k: string) => string) => [
   { label: t("nav.culte.ecole"), to: "/cultes#ecole-de-dimanche", icon: Baby, desc: t("nav.culte.ecole.desc") },
   { label: t("nav.culte.ligne"), to: "/cultes#culte-en-ligne", icon: Globe, desc: t("nav.culte.ligne.desc") },
   { label: t("nav.meditation"), to: "/meditation", icon: Sparkles, desc: t("nav.meditation.desc") },
-  { label: t("nav.noms"), to: "/noms-de-dieu", icon: BookOpen, desc: t("nav.noms.desc") },
+  { label: t("nav.noms"), to: "/parole-de-vie", icon: BookOpen, desc: t("nav.noms.desc") },
 ];
 
 type DropItem = { label: string; to: string; icon: any; desc: string };

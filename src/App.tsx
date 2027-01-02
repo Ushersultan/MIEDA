@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import Layout from "@/components/Layout";
@@ -61,7 +61,8 @@ const App = () => (
                 <Route path="/serviteur/:egliseId/:slug" element={<Serviteur />} />
                 <Route path="/confidentialite" element={<Confidentialite />} />
                 <Route path="/meditation" element={<Meditation />} />
-                <Route path="/noms-de-dieu" element={<NomsDeDieu />} />
+                <Route path="/noms-de-dieu" element={<Navigate to="/parole-de-vie" replace />} />
+                <Route path="/parole-de-vie" element={<NomsDeDieu />} />
               </Route>
 
               {/* Pages plein écran (sans Header/Footer) */}
